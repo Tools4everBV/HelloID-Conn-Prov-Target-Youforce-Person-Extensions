@@ -1,0 +1,44 @@
+[
+    {
+        "key": "clientId",
+        "type": "input",
+        "defaultValue": "",
+        "templateOptions": {
+            "label": "Client Id",
+            "placeholder": "Enter the client Id here",
+            "description": "",
+            "required": true
+        }
+    },
+    {
+        "key": "clientSecret",
+        "type": "input",
+        "defaultValue": "",
+        "templateOptions": {
+            "label": "Client Secret",
+            "type": "password",
+            "placeholder": "Enter the Client Secret here",
+            "required": true
+        }
+    },
+    {
+        "key": "tenantId",
+        "type": "input",
+        "defaultValue": "",
+        "templateOptions": {
+            "label": "Tenant Id",
+            "placeholder": "Enter the Tenant Id here",
+            "required": true
+        }
+    },
+    {
+        "key": "onlyUpdateOnCorrelate",
+        "type": "checkbox",
+        "defaultValue": false,
+        "templateOptions": {
+            "label": "Only update on correlate",
+            "required": false,
+            "description": "When toggled, the Youforce person will only be updated when the account is correlated, and not with every following update action. The delete action will still update the Youforce person as usual."
+        }
+    }
+]
