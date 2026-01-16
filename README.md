@@ -69,8 +69,14 @@ To use this connector, you must meet all of the following requirements:
     - `clientSecret`: The Client Secret for API authentication
     - `tenantId`: The Tenant ID for your Visma Raet environment
 
+3. **Required Scopes**
+  - The following scopes must be enabled and assigned to your App in the Visma Developer portal:
+    - `Youforce-IAM:Get_Basic`
+    - `Youforce-Extensions:Get_Basic`
+    - `Youforce-Extensions:Write_Data`
+  - If you need help setting up scopes, consult your Visma contact.
 
-3. **Youforce Import Process Configuration**
+4. **Youforce Import Process Configuration**
   - Mutations are submitted to Youforce through the API using the fixed process codes **IDA** and **XGA**.
    - The application administrator must configure the import process in Youforce:
      - Navigate to the configuration import process screen in Youforce.
@@ -79,13 +85,6 @@ To use this connector, you must meet all of the following requirements:
    - This step is essential for the connector to function correctly and for mutations to be handled without manual intervention.
 
    ![Example configuration for process code IDA](./assets/import-process-IDA.png)
-
-3. **Required Scopes**
-  - The following scopes must be enabled and assigned to your App in the Visma Developer portal:
-    - `Youforce-IAM:Get_Basic`
-    - `Youforce-Extensions:Get_Basic`
-    - `Youforce-Extensions:Write_Data`
-  - If you need help setting up scopes, consult your Visma contact.
 
 ### Connection settings
 The following settings are required to connect to the API (see configuration.json):
