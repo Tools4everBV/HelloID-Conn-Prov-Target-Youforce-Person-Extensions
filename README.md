@@ -70,8 +70,8 @@ To use this connector, you must meet all of the following requirements:
     - `tenantId`: The Tenant ID for your Visma Raet environment
 
 
-3. **Beaufort Import Process Configuration**
-   - Mutations are submitted to Beaufort through the API using the fixed process codes **IDA** and **XGA**.
+3. **Youforce Import Process Configuration**
+  - Mutations are submitted to Youforce through the API using the fixed process codes **IDA** and **XGA**.
    - The application administrator must configure the import process in Youforce:
      - Navigate to the configuration import process screen in Youforce.
      - For process code **IDA**, ensure the options **Auto Import** and **Auto verwerken** (automatic processing) are checked (the green checkboxes). See the screenshot below for reference.
@@ -94,7 +94,7 @@ The following settings are required to connect to the API (see configuration.jso
 | Client ID                | The Client ID to connect with the IAM API (created when registering the App in in the Visma Developer portal).                                                   | Yes       |
 | Client Secret            | The Client Secret to connect with the IAM API (created when registering the App in in the Visma Developer portal).                                               | Yes       |
 | Tenant ID                | The Tenant ID to specify to which Raet tenant to connect with the IAM API (available in the Visma Developer portal after the invitation code has been accepted). | Yes       |
-| Only update on correlate | When enabled, the Raet Beaufort employee will only be updated when the account is correlated                                                                     | No        |
+| Only update on correlate | When enabled, the Raet Youforce employee will only be updated when the account is correlated                                                                     | No        |
 
 ### Correlation configuration
 
