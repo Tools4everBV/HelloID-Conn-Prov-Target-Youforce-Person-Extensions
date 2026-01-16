@@ -330,7 +330,7 @@ try {
 
                     $outputContext.AuditLogs.Add([PSCustomObject]@{
                             Action  = $action
-                            Message = "Updated account with AccountReference [$($actionContext.References.Account)]. Properties changed: $($propertiesChanged.Name -join ', ')"
+                            Message = "Updated account with AccountReference [$($actionContext.References.Account)]. Properties changed: $($propertiesChanged.Name -join ', '). Ticket ID: $($updatePersonExtensionResponse.id)"
                             IsError = $false
                         })
                 }
