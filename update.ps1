@@ -52,6 +52,13 @@ function Resolve-Visma-Raet-Youforce-Person-ExtensionsError {
             elseif ($errorDetailsObject.type) {
                 $httpErrorObj.FriendlyMessage = "$($errorDetailsObject.type) ($($errorDetailsObject.status))"
             }
+            
+            # if errors array is present, append each error message to friendly message
+            if ($errorDetailsObject.errors) {
+                foreach ($subError in $errorDetailsObject.errors.PSObject.Properties) {
+                    $httpErrorObj.FriendlyMessage += "`n$($subError.Name): $($subError.Value -join ', ')"
+                }
+            }
         }
         catch {
             $httpErrorObj.FriendlyMessage = $httpErrorObj.ErrorDetails
@@ -293,8 +300,9 @@ try {
                 $actionMessage = "updating account with accountReference: [$($actionContext.References.Account)]. Properties changed: $($propertiesChanged.Name -join ', ')"
                 # Prepare body for updating person extensions
                 $updatePersonExtensionsBody = @{
-                    personID = $actionContext.References.Account
-                    data     = [System.Collections.Generic.List[PSObject]]::new()
+                    personID      = $actionContext.References.Account
+                    data          = [System.Collections.Generic.List[PSObject]]::new()
+                    effectiveDate = (Get-Date).ToString("yyyy-MM-dd")
                 }
                 # Add changed personextensions properties to body
                 foreach ($propertyChanged in $propertiesChanged | Where-Object { $_.Name -like 'personextensions.*' }) {
@@ -319,7 +327,7 @@ try {
 
                 if (-not($actionContext.DryRun -eq $true)) {
                     $updatePersonExtensionResponse = Invoke-RestMethod @updatePersonExtensionSplatParams
-                    Write-Warning "$($updatePersonExtensionResponse | convertTo-Json)"
+
                     $outputContext.AuditLogs.Add([PSCustomObject]@{
                             Action  = $action
                             Message = "Updated account with AccountReference [$($actionContext.References.Account)]. Properties changed: $($propertiesChanged.Name -join ', ')"

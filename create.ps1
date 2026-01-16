@@ -52,6 +52,13 @@ function Resolve-Visma-Raet-Youforce-Person-ExtensionsError {
             elseif ($errorDetailsObject.type) {
                 $httpErrorObj.FriendlyMessage = "$($errorDetailsObject.type) ($($errorDetailsObject.status))"
             }
+            
+            # if errors array is present, append each error message to friendly message
+            if ($errorDetailsObject.errors) {
+                foreach ($subError in $errorDetailsObject.errors.PSObject.Properties) {
+                    $httpErrorObj.FriendlyMessage += "`n$($subError.Name): $($subError.Value -join ', ')"
+                }
+            }
         }
         catch {
             $httpErrorObj.FriendlyMessage = $httpErrorObj.ErrorDetails
