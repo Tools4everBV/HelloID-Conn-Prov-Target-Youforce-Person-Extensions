@@ -69,6 +69,17 @@ To use this connector, you must meet all of the following requirements:
     - `clientSecret`: The Client Secret for API authentication
     - `tenantId`: The Tenant ID for your Visma Raet environment
 
+
+3. **Beaufort Import Process Configuration**
+   - Mutations are submitted to Beaufort through the API using the fixed process codes **IDA** and **XGA**.
+   - The application administrator must configure the import process in Youforce:
+     - Navigate to the configuration import process screen in Youforce.
+     - For process code **IDA**, ensure the options **Auto Import** and **Auto verwerken** (automatic processing) are checked (the green checkboxes). See the screenshot below for reference.
+     - The same configuration must also be applied for process code **XGA**.
+   - This step is essential for the connector to function correctly and for mutations to be handled without manual intervention.
+
+   ![Example configuration for process code IDA](./assets/import-process-IDA.png)
+
 3. **Required Scopes**
   - The following scopes must be enabled and assigned to your App in the Visma Developer portal:
     - `Youforce-IAM:Get_Basic`
@@ -103,6 +114,7 @@ Field mapping is managed via the `fieldMapping.json` file. Ensure all required f
 
 ### Account Reference
 The account reference is typically set to the unique identifier (`personCode`) returned by the API after account creation or correlation.
+
 
 ## Remarks
 ### No Delete
