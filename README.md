@@ -51,7 +51,7 @@ The following features are available:
 ### HelloID Icon URL
 URL of the icon used for the HelloID Provisioning target system.
 ```
-https://github.com/Tools4everBV/HelloID-Conn-Prov-Target-Visma-Raet-Youforce-Person-Extensions/refs/heads/main/Icon.png
+https://raw.githubusercontent.com/Tools4everBV/HelloID-Conn-Prov-Target-Visma-Raet-Youforce-Person-Extensions/refs/heads/main/Icon.png
 ```
 
 

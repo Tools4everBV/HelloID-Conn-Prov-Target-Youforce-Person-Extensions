@@ -130,12 +130,7 @@ function New-Visma-Raet-Youforce-Person-ExtensionsSession {
         Write-Verbose "Successfully created Access Token at uri '$($splatAccessTokenParams.Uri)'"
     }
     catch {
-        $ex = $PSItem
-        $errorMessage = Get-ErrorMessage -ErrorObject $ex
-
-        Write-Verbose "Error at Line '$($ex.InvocationInfo.ScriptLineNumber)': $($ex.InvocationInfo.Line). Error: $($($errorMessage.VerboseErrorMessage))"
-   
-        throw "Error creating Access Token at uri ''$($splatAccessTokenParams.Uri)'. Please check credentials. Error Message: $($errorMessage.AuditErrorMessage)"
+        $PSCmdlet.ThrowTerminatingError($_)
     }
 }
 
@@ -219,7 +214,7 @@ try {
             Verbose         = $false
         }
         $correlatedAccount = Invoke-RestMethod @getPersonSplatParams | Select-Object personCode
-        Write-Verbose "Queried person with personCode '$($actionContext.References.Account)'. Result count: $(@($correlatedAccount).Count)"
+        Write-Information "Queried person with personCode '$($actionContext.References.Account)'. Result count: $(@($correlatedAccount).Count)"
 
         # Add all personextensions attributes with null value to avoid missing properties
         $correlatedAccount | Add-Member -MemberType NoteProperty -Name "personextensions" -Value ([PSCustomObject]@{}) -Force
@@ -241,7 +236,7 @@ try {
                     Verbose         = $false
                 }
                 $getPersonExtensionResponse = Invoke-RestMethod @getPersonExtensionSplatParams
-                Write-Verbose "Queried person extension '$personextensionsAttributeName' for person with personCode '$($correlatedAccount.personCode)'. Result: $($getPersonExtensionResponse.Value)"
+                Write-Information "Queried person extension '$personextensionsAttributeName' for person with personCode '$($correlatedAccount.personCode)'. Result: $($getPersonExtensionResponse.Value)"
                 $correlatedAccount.personextensions.$personextensionsAttributeName = $getPersonExtensionResponse.Value
             }
             catch {
@@ -270,7 +265,7 @@ try {
             $propertiesChanged = Compare-Object @splatCompareProperties -PassThru | Where-Object { $_.SideIndicator -eq '=>' }
             if ($propertiesChanged) {
                 $action = 'UpdateAccount'
-                Write-Verbose "Account property(s) required to update: $($propertiesChanged.Name -join ', ')"
+                Write-Information "Account property(s) required to update: $($propertiesChanged.Name -join ', ')"
 
                 # Add changed properties to outputContext.Data
                 foreach ($propertyChanged in $propertiesChanged) {
@@ -292,7 +287,7 @@ try {
         else {
             $action = 'NotFound'
         }
-        Write-Verbose "Determined action to perform: $($action)"
+        Write-Information "Determined action to perform: $($action)"
 
         # Process
         switch ($action) {
@@ -335,7 +330,7 @@ try {
                         })
                 }
                 else {
-                    Write-Verbose "[DryRun] Would update account with AccountReference [$($actionContext.References.Account)]. Properties changed: $($propertiesChanged.Name -join ', ')"
+                    Write-Information "[DryRun] Would update account with AccountReference [$($actionContext.References.Account)]. Properties changed: $($propertiesChanged.Name -join ', ')"
                 }
                 break
             }
@@ -351,12 +346,12 @@ try {
 
             'MultipleFound' {
                 $actionMessage = "updating account with accountReference: [$($actionContext.References.Account)]"
-                throw "Multiple accounts found for person with personCode '$($actionContext.References.Account)'"
+                throw "Multiple accounts found for person with field: [personCode] with value: [$($($actionContext.References.Account))]"
             }
 
             'NotFound' {
                 $actionMessage = "updating account with accountReference: [$($actionContext.References.Account)]"
-                throw "No account found for person with personCode '$($actionContext.References.Account)'"
+                throw "No account found for person with field: [personCode] with value: [$($($actionContext.References.Account))]"
             }
         }
     }

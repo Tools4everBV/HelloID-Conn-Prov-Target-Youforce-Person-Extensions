@@ -20,26 +20,17 @@
     },
     {
       "Name": "personextensions.E02544",
-      "Description": "Gebruikersnaam LvH",
+      "Description": "SamAccountName",
       "Type": "Text",
       "MappingActions": [
-        {
-          "MapForActions": [
-            "Create"
-          ],
-          "MappingMode": "None",
-          "Value": "\"\"",
-          "UsedInNotifications": false,
-          "StoreInAccountData": true
-        },
         {
           "MapForActions": [
             "Update"
           ],
           "MappingMode": "Complex",
-          "Value": "\"function getSamAccountName() {\\r\\n    let samAccountName = 'tt1819!' //Person.Accounts.MicrosoftActiveDirectory.sAMAccountName;\\r\\n\\r\\n    return samAccountName;\\r\\n}\\r\\n\\r\\ngetSamAccountName();\"",
+          "Value": "\"function getSamAccountName() {\\r\\n    let samAccountName = Person.Accounts.MicrosoftActiveDirectory.sAMAccountName;\\r\\n\\r\\n    return samAccountName;\\r\\n}\\r\\n\\r\\ngetSamAccountName();\"",
           "UsedInNotifications": false,
-          "StoreInAccountData": true
+          "StoreInAccountData": false
         },
         {
           "MapForActions": [
@@ -54,26 +45,17 @@
     },
     {
       "Name": "personextensions.E02850",
-      "Description": "Identity Youforce",
+      "Description": "UserPrincipalName",
       "Type": "Text",
       "MappingActions": [
-        {
-          "MapForActions": [
-            "Create"
-          ],
-          "MappingMode": "None",
-          "Value": "\"\"",
-          "UsedInNotifications": false,
-          "StoreInAccountData": true
-        },
         {
           "MapForActions": [
             "Update"
           ],
           "MappingMode": "Complex",
-          "Value": "\"function getUserPrincipalName() {\\r\\n    let userPrincipalName = 'tt1819@landvanhorne.nl!' //Person.Accounts.MicrosoftActiveDirectory.userPrincipalName;\\r\\n\\r\\n    return userPrincipalName;\\r\\n}\\r\\n\\r\\ngetUserPrincipalName();\"",
+          "Value": "\"function getUserPrincipalName() {\\r\\n    let userPrincipalName = Person.Accounts.MicrosoftActiveDirectory.userPrincipalName;\\r\\n\\r\\n    return userPrincipalName;\\r\\n}\\r\\n\\r\\ngetUserPrincipalName();\"",
           "UsedInNotifications": false,
-          "StoreInAccountData": true
+          "StoreInAccountData": false
         },
         {
           "MapForActions": [

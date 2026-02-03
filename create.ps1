@@ -3,9 +3,6 @@
 # PowerShell V2
 #################################################
 
-# Extract personextensions attribute names from outputContext (not actionContext, as they have a none mapping for the create action)
-$personextensionsAttributeNames = $($outputContext.Data.personextensions).PSObject.Properties.Name
-
 # Used to connect to RAET IAM API endpoints
 $Script:AuthenticationUri = "https://connect.visma.com/connect/token"
 $Script:BaseUri = "https://api.youforce.com"
@@ -130,12 +127,7 @@ function New-Visma-Raet-Youforce-Person-ExtensionsSession {
         Write-Verbose "Successfully created Access Token at uri '$($splatAccessTokenParams.Uri)'"
     }
     catch {
-        $ex = $PSItem
-        $errorMessage = Get-ErrorMessage -ErrorObject $ex
-
-        Write-Verbose "Error at Line '$($ex.InvocationInfo.ScriptLineNumber)': $($ex.InvocationInfo.Line). Error: $($($errorMessage.VerboseErrorMessage))"
-   
-        throw "Error creating Access Token at uri ''$($splatAccessTokenParams.Uri)'. Please check credentials. Error Message: $($errorMessage.AuditErrorMessage)"
+        $PSCmdlet.ThrowTerminatingError($_)
     }
 }
 
@@ -192,50 +184,14 @@ try {
             Verbose         = $false
         }
         $correlatedAccount = Invoke-RestMethod @getPersonSplatParams | Select-Object personCode
-        Write-Verbose "Queried person with $($correlationField) '$($correlationValue)'. Result count: $(@($correlatedAccount).Count)"
-
-        # Add all personextensions attributes with null value to avoid missing properties
-        if ($null -ne $personextensionsAttributeNames) {
-            $correlatedAccount | Add-Member -MemberType NoteProperty -Name "personextensions" -Value ([PSCustomObject]@{}) -Force
-            foreach ($personextensionsAttributeName in $personextensionsAttributeNames) {
-                $correlatedAccount.personextensions | Add-Member -MemberType NoteProperty -Name $personextensionsAttributeName -Value $null -Force
-            }
-
-            $actionMessage = "querying Youforce Person Extensions [$($personextensionsAttributeNames -Join ',')] for person with personCode '$($correlatedAccount.personCode)'"
-            foreach ($personextensionsAttributeName in $personextensionsAttributeNames) {
-                $actionMessage = "querying Youforce Person Extension '$personextensionsAttributeName' for person with personCode '$($correlatedAccount.personCode)'"
-                try {
-                    $getPersonExtensionSplatParams = @{
-                        Uri             = "$($Script:BaseUri)/extensions/v1.0/iam/persons/$($correlatedAccount.personCode) $($personextensionsAttributeName)"
-                        Headers         = $Script:AuthenticationHeaders
-                        Method          = 'GET'
-                        ContentType     = "application/json"
-                        UseBasicParsing = $true
-                        ErrorAction     = 'Stop'
-                        Verbose         = $false
-                    }
-                    $getPersonExtensionResponse = Invoke-RestMethod @getPersonExtensionSplatParams
-                    Write-Verbose "Queried person extension '$personextensionsAttributeName' for person with personCode '$($correlatedAccount.personCode)'. Result: $($getPersonExtensionResponse.Value)"
-                    $correlatedAccount.personextensions.$personextensionsAttributeName = $getPersonExtensionResponse.Value
-                }
-                catch {
-                    $ex = $PSItem
-                    if ($ex.Exception.Response.StatusCode -eq '404') {
-                        Write-Warning "No person extension '$personextensionsAttributeName' found for person with personCode '$($correlatedAccount.personCode)'"
-                    }
-                    else {
-                        throw $ex
-                    }
-                }
-            }
-        }
+        Write-Information "Queried person with $($correlationField) '$($correlationValue)'. Result count: $(@($correlatedAccount).Count)"
     }
     else {
         throw "Correlation is not enabled. This connector only supports correlating existing accounts. Please enable and configure correlation."
     }
 
     # Determine action
-    $actionMessage = "determining action to perform"
+    $actionMessage = "determining action"
     if ($correlatedAccount.Count -eq 1) {
         $action = 'CorrelateAccount'
     }
@@ -245,13 +201,12 @@ try {
     else {
         $action = 'NotFound'
     }
-    Write-Verbose "Determined action to perform: $($action)"
+    Write-Information "Determined action: $($action)"
 
     # Process
     switch ($action) {
         'CorrelateAccount' {
-            $actionMessage = "correlating Visma-Raet-Youforce-Person-Extensions account"
-            $outputContext.PreviousData = $correlatedAccount
+            $actionMessage = "correlating account on field: [$($correlationField)] with value: [$($correlationValue)]"
             $outputContext.Data = $correlatedAccount
             $outputContext.AccountReference = $correlatedAccount.personCode
             $outputContext.AccountCorrelated = $true
@@ -264,13 +219,13 @@ try {
         }
         
         'MultipleFound' {
-            $actionMessage = "updating account with accountReference: [$($actionContext.References.Account)]"
-            throw "Multiple accounts found for person with personCode '$($actionContext.References.Account)'"
+            $actionMessage = "correlating account on field: [$($correlationField)] with value: [$($correlationValue)]"
+            throw "Multiple accounts found for person with field: [$($correlationField)] with value: [$($correlationValue)]"
         }
 
         'NotFound' {
-            $actionMessage = "updating account with accountReference: [$($actionContext.References.Account)]"
-            throw "No account found for person with personCode '$($actionContext.References.Account)'"
+            $actionMessage = "correlating account on field: [$($correlationField)] with value: [$($correlationValue)]"
+            throw "No account found for person with field: [$($correlationField)] with value: [$($correlationValue)]"
         }
     }
 }
@@ -285,7 +240,6 @@ catch {
     else {
         $warningMessage = "Error at Line '$($ex.InvocationInfo.ScriptLineNumber)': $($ex.InvocationInfo.Line). Error: $($ex.Exception.Message)"
         $errorMessage = "Error $($actionMessage). Error: $($ex.Exception.Message)"
-
     }
     Write-Warning $warningMessage
 
