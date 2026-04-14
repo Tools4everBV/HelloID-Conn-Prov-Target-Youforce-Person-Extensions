@@ -11,7 +11,7 @@ $Script:BaseUri = "https://api.youforce.com"
 [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor [System.Net.SecurityProtocolType]::Tls12
 
 #region functions
-function Resolve-Visma-Raet-Youforce-Person-ExtensionsError {
+function Resolve-Visma-Raet-YouforceError {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory)]
@@ -66,7 +66,7 @@ function Resolve-Visma-Raet-Youforce-Person-ExtensionsError {
 }
 
 
-function New-Visma-Raet-Youforce-Person-ExtensionsSession {
+function New-Visma-Raet-YouforceSession {
     [CmdletBinding()]
     param (
         [Alias("Param1")] 
@@ -169,7 +169,7 @@ try {
                 ClientSecret = $actionContext.Configuration.clientSecret
                 TenantId     = $actionContext.Configuration.tenantId
             }
-            New-Visma-Raet-Youforce-Person-ExtensionsSession @splatRaetSession
+            New-Visma-Raet-YouforceSession @splatRaetSession
         }
 
         # Correlate account
@@ -233,7 +233,7 @@ catch {
     $ex = $PSItem
     if ($($ex.Exception.GetType().FullName -eq 'Microsoft.PowerShell.Commands.HttpResponseException') -or
         $($ex.Exception.GetType().FullName -eq 'System.Net.WebException')) {
-        $errorObj = Resolve-Visma-Raet-Youforce-Person-ExtensionsError -ErrorObject $ex
+        $errorObj = Resolve-Visma-Raet-YouforceError -ErrorObject $ex
         $warningMessage = "Error at Line '$($errorObj.ScriptLineNumber)': $($errorObj.Line). Error: $($errorObj.ErrorDetails)"
         $errorMessage = "Error $($actionMessage). Error: $($errorObj.FriendlyMessage)"
     }

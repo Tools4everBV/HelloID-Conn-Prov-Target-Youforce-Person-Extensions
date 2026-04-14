@@ -14,7 +14,7 @@ $Script:BaseUri = "https://api.youforce.com"
 [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor [System.Net.SecurityProtocolType]::Tls12
 
 #region functions
-function Resolve-Visma-Raet-Youforce-Person-ExtensionsError {
+function Resolve-Visma-Raet-YouforceError {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory)]
@@ -69,7 +69,7 @@ function Resolve-Visma-Raet-Youforce-Person-ExtensionsError {
 }
 
 
-function New-Visma-Raet-Youforce-Person-ExtensionsSession {
+function New-Visma-Raet-YouforceSession {
     [CmdletBinding()]
     param (
         [Alias("Param1")] 
@@ -198,7 +198,7 @@ try {
             ClientSecret = $actionContext.Configuration.clientSecret
             TenantId     = $actionContext.Configuration.tenantId
         }
-        New-Visma-Raet-Youforce-Person-ExtensionsSession @splatRaetSession
+        New-Visma-Raet-YouforceSession @splatRaetSession
     }
 
     # Correlate account
@@ -292,43 +292,56 @@ try {
     switch ($action) {
         'UpdateAccount' {
             $actionMessage = "updating account with accountReference: [$($actionContext.References.Account)]. Properties changed: $($propertiesChanged.Name -join ', ')"
-            # Prepare body for updating person extensions
-            $updatePersonExtensionsBody = @{
-                personID      = $actionContext.References.Account
-                data          = [System.Collections.Generic.List[PSObject]]::new()
-                effectiveDate = (Get-Date).ToString("yyyy-MM-dd")
-            }
-            # Add changed personextensions properties to body
-            foreach ($propertyChanged in $propertiesChanged | Where-Object { $_.Name -like 'personextensions.*' }) {
-                [void]$updatePersonExtensionsBody.data.Add(
-                    [PSCustomObject]@{
-                        elementCode = ($propertyChanged.Name -Replace '^personextensions\.', '')
-                        value       = $propertyChanged.Value
-                    }
-                )
-            }
-
-            $updatePersonExtensionSplatParams = @{
-                Uri             = "$($Script:BaseUri)/extensions/v1.0/iam/persons/$($actionContext.References.Account)"
-                Headers         = $Script:AuthenticationHeaders
-                Method          = 'PATCH'
-                Body            = ($updatePersonExtensionsBody | ConvertTo-Json -Depth 10)
-                ContentType     = "application/json"
-                UseBasicParsing = $true
-                ErrorAction     = 'Stop'
-                Verbose         = $false
-            }
-
-            if (-not($actionContext.DryRun -eq $true)) {
-                $updatePersonExtensionResponse = Invoke-RestMethod @updatePersonExtensionSplatParams
+            
+            # Check if action is initiated by reconciliation
+            if ($actionContext.Origin -eq 'reconciliation') {
+                $actionMessage = "skipping deleting account with accountReference: [$($actionContext.References.Account)] (delete is not supported with reconciliation)"
+                Write-Information "Skipped deleting account with AccountReference [$($actionContext.References.Account)]. Reason: Delete is not supported with reconciliation."
+                
                 $outputContext.AuditLogs.Add([PSCustomObject]@{
-                        Action  = $action
-                        Message = "Updated account with AccountReference [$($actionContext.References.Account)]. Properties changed: $($propertiesChanged.Name -join ', '). Ticket ID: $($updatePersonExtensionResponse.id)"
+                        Message = "Skipped deleting account with AccountReference [$($actionContext.References.Account)]. Reason: Delete is not supported with reconciliation."
                         IsError = $false
                     })
             }
             else {
-                Write-Information "[DryRun] Would update account with AccountReference [$($actionContext.References.Account)]. Properties changed: $($propertiesChanged.Name -join ', ')"
+                # Prepare body for updating person extensions
+                $updatePersonExtensionsBody = @{
+                    personID      = $actionContext.References.Account
+                    data          = [System.Collections.Generic.List[PSObject]]::new()
+                    effectiveDate = (Get-Date).ToString("yyyy-MM-dd")
+                }
+                # Add changed personextensions properties to body
+                foreach ($propertyChanged in $propertiesChanged | Where-Object { $_.Name -like 'personextensions.*' }) {
+                    [void]$updatePersonExtensionsBody.data.Add(
+                        [PSCustomObject]@{
+                            elementCode = ($propertyChanged.Name -Replace '^personextensions\.', '')
+                            value       = $propertyChanged.Value
+                        }
+                    )
+                }
+
+                $updatePersonExtensionSplatParams = @{
+                    Uri             = "$($Script:BaseUri)/extensions/v1.0/iam/persons/$($actionContext.References.Account)"
+                    Headers         = $Script:AuthenticationHeaders
+                    Method          = 'PATCH'
+                    Body            = ($updatePersonExtensionsBody | ConvertTo-Json -Depth 10)
+                    ContentType     = "application/json"
+                    UseBasicParsing = $true
+                    ErrorAction     = 'Stop'
+                    Verbose         = $false
+                }
+
+                if (-not($actionContext.DryRun -eq $true)) {
+                    $updatePersonExtensionResponse = Invoke-RestMethod @updatePersonExtensionSplatParams
+                    $outputContext.AuditLogs.Add([PSCustomObject]@{
+                            Action  = $action
+                            Message = "Updated account with AccountReference [$($actionContext.References.Account)]. Properties changed: $($propertiesChanged.Name -join ', '). Ticket ID: $($updatePersonExtensionResponse.id)"
+                            IsError = $false
+                        })
+                }
+                else {
+                    Write-Information "[DryRun] Would update account with AccountReference [$($actionContext.References.Account)]. Properties changed: $($propertiesChanged.Name -join ', ')"
+                }
             }
             break
         }
@@ -360,7 +373,7 @@ catch {
     $ex = $PSItem
     if ($($ex.Exception.GetType().FullName -eq 'Microsoft.PowerShell.Commands.HttpResponseException') -or
         $($ex.Exception.GetType().FullName -eq 'System.Net.WebException')) {
-        $errorObj = Resolve-Visma-Raet-Youforce-Person-ExtensionsError -ErrorObject $ex
+        $errorObj = Resolve-Visma-Raet-YouforceError -ErrorObject $ex
         $warningMessage = "Error at Line '$($errorObj.ScriptLineNumber)': $($errorObj.Line). Error: $($errorObj.ErrorDetails)"
         $errorMessage = "Error $($actionMessage). Error: $($errorObj.FriendlyMessage)"
     }

@@ -20,7 +20,7 @@
     },
     {
       "Name": "personextensions.E02544",
-      "Description": "SamAccountName",
+      "Description": "SamAccountName (Use '-' for delete as empty values are not supported)",
       "Type": "Text",
       "MappingActions": [
         {
@@ -37,7 +37,7 @@
             "Delete"
           ],
           "MappingMode": "Fixed",
-          "Value": "\"\"",
+          "Value": "\"-\"",
           "UsedInNotifications": false,
           "StoreInAccountData": false
         }
@@ -45,7 +45,7 @@
     },
     {
       "Name": "personextensions.E02850",
-      "Description": "UserPrincipalName",
+      "Description": "UserPrincipalName (Use '-' for delete as empty values are not supported)",
       "Type": "Text",
       "MappingActions": [
         {
@@ -62,7 +62,7 @@
             "Delete"
           ],
           "MappingMode": "Fixed",
-          "Value": "\"\"",
+          "Value": "\"-\"",
           "UsedInNotifications": false,
           "StoreInAccountData": false
         }

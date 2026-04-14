@@ -36,14 +36,14 @@ _HelloID-Conn-Prov-Target-Visma-Raet-Youforce-Person-Extensions_ is a _target_ c
 
 The following features are available:
 
-| Feature                                   | Supported | Actions                | Remarks |
-| ----------------------------------------- | --------- | ---------------------- | ------- |
-| **Account Lifecycle**                     | ✅         | Create, Update, Delete |         |
-| **Permissions**                           | ❌         |                        |         |
-| **Resources**                             | ❌         | -                      |         |
-| **Entitlement Import: Accounts**          | ❌         | -                      |         |
-| **Entitlement Import: Permissions**       | ❌         | -                      |         |
-| **Governance Reconciliation Resolutions** | ❌         | -                      |         |
+| Feature                                   | Supported | Actions                | Remarks                                      |
+| ----------------------------------------- | --------- | ---------------------- | -------------------------------------------- |
+| **Account Lifecycle**                     | ✅         | Create, Update, Delete | Delete uses "-" (empty values not supported) |
+| **Permissions**                           | ❌         |                        |                                              |
+| **Resources**                             | ❌         | -                      |                                              |
+| **Entitlement Import: Accounts**          | ✅         | Import                 | Imports persons with extension data          |
+| **Entitlement Import: Permissions**       | ❌         | -                      |                                              |
+| **Governance Reconciliation Resolutions** | ✅         | Delete (skip)          | Delete not supported with reconciliation     |
 
 
 ## Getting started
@@ -111,6 +111,9 @@ The correlation configuration is used to specify which properties will be used t
 ### Field mapping
 Field mapping is managed via the `fieldMapping.json` file. Ensure all required fields for Person Extensions are mapped. Some fields may have specific requirements depending on your use case. See the file for examples and mapping logic.
 
+> [!IMPORTANT]
+> **Delete action field mapping:** The Visma Raet Youforce API does not support setting person extension fields to empty/null values. When mapping fields for the delete action, you must use the fixed value `"-"` (a single dash) instead of an empty string. This ensures that the fields are cleared according to API requirements. All person extension fields mapped for the delete action should use `"-"` as their value.
+
 ### Account Reference
 The account reference is typically set to the unique identifier (`personCode`) returned by the API after account creation or correlation.
 
@@ -119,20 +122,24 @@ The account reference is typically set to the unique identifier (`personCode`) r
 ### No Delete
 The delete script does not actually remove the Person in Visma Raet Youforce. Instead, the script will update the mapped fields according to your fieldMapping configuration.
 
-**Best practice:**
-Configure your fieldMapping for the delete action so that all sensitive or identifying fields are cleared (emptied) when an account is deleted in HelloID. This ensures that no personal data remains in the target system, and the account is effectively anonymized or disabled according to your compliance requirements.
+**During reconciliation:**  
+Delete operations are not supported during reconciliation. When reconciliation tries to delete an account, the connector will skip the delete and log that delete is not supported with reconciliation.
+
+**Best practice:**  
+Configure your fieldMapping for the delete action so that all sensitive or identifying fields are set to `"-"` (a single dash) when an account is deleted in HelloID. Since the API does not support empty values, using `"-"` as the fixed value ensures that no personal data remains in the target system, and the account is effectively anonymized according to your compliance requirements.
 
 
 ## Development resources
 
 ### API endpoints
 The following endpoints are used by the connector scripts:
-| Endpoint                                                  | Description             |
-| --------------------------------------------------------- | ----------------------- |
-| POST /connect/token                                       | Retrieve access token   |
-| GET /iam/v1.0/persons/{personCode}                        | Get person details      |
-| GET /extensions/v1.0/iam/persons/{personCode} {extension} | Get person extension    |
-| PATCH /extensions/v1.0/iam/persons/{personCode}           | Update person extension |
+| Endpoint                                                  | Description                    |
+| --------------------------------------------------------- | ------------------------------ |
+| POST /connect/token                                       | Retrieve access token          |
+| GET /iam/v1.0/persons                                     | List all persons (for import)  |
+| GET /iam/v1.0/persons/{personCode}                        | Get person details             |
+| GET /extensions/v1.0/iam/persons/{personCode} {extension} | Get person extension           |
+| PATCH /extensions/v1.0/iam/persons/{personCode}           | Update person extension        |
 
 ### API documentation
 Consult the official Visma Raet Youforce API documentation for details on endpoints and data structures.
