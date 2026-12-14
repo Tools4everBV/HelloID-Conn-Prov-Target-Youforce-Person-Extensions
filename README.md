@@ -1,15 +1,15 @@
 
-# HelloID-Conn-Prov-Target-Visma-Raet-Youforce-Person-Extensions
+# HelloID-Conn-Prov-Target-Youforce-Person-Extensions
 
 > [!IMPORTANT]
 > This repository contains the connector and configuration code only. The implementer is responsible to acquire the connection details such as username, password, certificate, etc. You might even need to sign a contract or agreement with the supplier before implementing this connector. Please contact the client's application manager to coordinate the connector requirements.
 
 <p align="center">
-  <img src="https://github.com/Tools4everBV/HelloID-Conn-Prov-Target-Visma-Raet-Youforce-Person-Extensions/blob/main/Logo.png?raw=true">
+  <img src="https://github.com/Tools4everBV/HelloID-Conn-Prov-Target-Youforce-Person-Extensions/blob/main/Logo.png?raw=true">
 </p>
 
 ## Table of contents
-- [HelloID-Conn-Prov-Target-Visma-Raet-Youforce-Person-Extensions](#helloid-conn-prov-target-visma-raet-youforce-person-extensions)
+- [HelloID-Conn-Prov-Target-Youforce-Person-Extensions](#helloid-conn-prov-target-youforce-person-extensions)
   - [Table of contents](#table-of-contents)
   - [Introduction](#introduction)
   - [Supported  features](#supported--features)
@@ -30,7 +30,7 @@
 
 ## Introduction
 
-_HelloID-Conn-Prov-Target-Visma-Raet-Youforce-Person-Extensions_ is a _target_ connector. _Visma-Raet-Youforce-Person-Extensions_ provides a set of REST API's that allow you to programmatically interact with its data.
+_HelloID-Conn-Prov-Target-Youforce-Person-Extensions_ is a _target_ connector. _Youforce-Person-Extensions_ provides a set of REST API's that allow you to programmatically interact with its data.
 
 ## Supported  features
 
@@ -51,7 +51,7 @@ The following features are available:
 ### HelloID Icon URL
 URL of the icon used for the HelloID Provisioning target system.
 ```
-https://raw.githubusercontent.com/Tools4everBV/HelloID-Conn-Prov-Target-Visma-Raet-Youforce-Person-Extensions/refs/heads/main/Icon.png
+https://raw.githubusercontent.com/Tools4everBV/HelloID-Conn-Prov-Target-Youforce-Person-Extensions/refs/heads/main/Icon.png
 ```
 
 
@@ -67,7 +67,7 @@ To use this connector, you must meet all of the following requirements:
   - Obtain the following credentials from the Visma Developer portal after App registration and client linking:
     - `clientId`: The Client ID for API authentication
     - `clientSecret`: The Client Secret for API authentication
-    - `tenantId`: The Tenant ID for your Visma Raet environment
+    - `tenantId`: The Tenant ID for your Visma Youforce environment
 
 3. **Required Scopes**
   - The following scopes must be enabled and assigned to your App in the Visma Developer portal:
@@ -92,12 +92,12 @@ The following settings are required to connect to the API (see configuration.jso
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
 | Client ID                | The Client ID to connect with the IAM API (created when registering the App in in the Visma Developer portal).                                                   | Yes       |
 | Client Secret            | The Client Secret to connect with the IAM API (created when registering the App in in the Visma Developer portal).                                               | Yes       |
-| Tenant ID                | The Tenant ID to specify to which Raet tenant to connect with the IAM API (available in the Visma Developer portal after the invitation code has been accepted). | Yes       |
-| Only update on correlate | When enabled, the Raet Youforce employee will only be updated when the account is correlated                                                                     | No        |
+| Tenant ID                | The Tenant ID to specify to which Youforce tenant to connect with the IAM API (available in the Visma Developer portal after the invitation code has been accepted). | Yes       |
+| Only update on correlate | When enabled, the Youforce employee will only be updated when the account is correlated                                                                     | No        |
 
 ### Correlation configuration
 
-The correlation configuration is used to specify which properties will be used to match an existing account within _Visma-Raet-Youforce-Person-Extensions_ to a person in _HelloID_.
+The correlation configuration is used to specify which properties will be used to match an existing account within _Youforce-Person-Extensions_ to a person in _HelloID_.
 
 | Setting                   | Value        |
 | ------------------------- | ------------ |
@@ -112,7 +112,7 @@ The correlation configuration is used to specify which properties will be used t
 Field mapping is managed via the `fieldMapping.json` file. Ensure all required fields for Person Extensions are mapped. Some fields may have specific requirements depending on your use case. See the file for examples and mapping logic.
 
 > [!IMPORTANT]
-> **Delete action field mapping:** The Visma Raet Youforce API does not support setting person extension fields to empty/null values. When mapping fields for the delete action, you must use the fixed value `"-"` (a single dash) instead of an empty string. This ensures that the fields are cleared according to API requirements. All person extension fields mapped for the delete action should use `"-"` as their value.
+> **Delete action field mapping:** The Youforce API does not support setting person extension fields to empty/null values. When mapping fields for the delete action, you must use the fixed value `"-"` (a single dash) instead of an empty string. This ensures that the fields are cleared according to API requirements. All person extension fields mapped for the delete action should use `"-"` as their value.
 
 ### Account Reference
 The account reference is typically set to the unique identifier (`personCode`) returned by the API after account creation or correlation.
@@ -120,7 +120,7 @@ The account reference is typically set to the unique identifier (`personCode`) r
 
 ## Remarks
 ### No Delete
-The delete script does not actually remove the Person in Visma Raet Youforce. Instead, the script will update the mapped fields according to your fieldMapping configuration.
+The delete script does not actually remove the Person in Youforce. Instead, the script will update the mapped fields according to your fieldMapping configuration.
 
 **During reconciliation:**  
 Delete operations are not supported during reconciliation. When reconciliation tries to delete an account, the connector will skip the delete and log that delete is not supported with reconciliation.
@@ -142,7 +142,7 @@ The following endpoints are used by the connector scripts:
 | PATCH /extensions/v1.0/iam/persons/{personCode}           | Update person extension        |
 
 ### API documentation
-Consult the official Visma Raet Youforce API documentation for details on endpoints and data structures.
+Consult the official Youforce API documentation for details on endpoints and data structures.
 
 [Swagger UI](https://api.youforce.com/documentation/extensions/index.html?urls.primaryName=Youforce.Extensions.IAM.Api)
 

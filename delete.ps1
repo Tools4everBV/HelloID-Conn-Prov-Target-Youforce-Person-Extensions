@@ -1,12 +1,12 @@
 #################################################
-# HelloID-Conn-Prov-Target-Visma-Raet-Youforce-Person-Extensions-Delete
+# HelloID-Conn-Prov-Target-Youforce-Person-Extensions-Delete
 # PowerShell V2
 #################################################
 
 # Extract personextensions attribute names from actionContext
 $personextensionsAttributeNames = $($actionContext.Data.personextensions).PSObject.Properties.Name
 
-# Used to connect to RAET IAM API endpoints
+# Used to connect to Youforce IAM API endpoints
 $Script:AuthenticationUri = "https://connect.visma.com/connect/token"
 $Script:BaseUri = "https://api.youforce.com"
 
@@ -14,7 +14,7 @@ $Script:BaseUri = "https://api.youforce.com"
 [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor [System.Net.SecurityProtocolType]::Tls12
 
 #region functions
-function Resolve-Visma-Raet-YouforceError {
+function Resolve-YouforceError {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory)]
@@ -69,7 +69,7 @@ function Resolve-Visma-Raet-YouforceError {
 }
 
 
-function New-Visma-Raet-YouforceSession {
+function New-YouforceSession {
     [CmdletBinding()]
     param (
         [Alias("Param1")] 
@@ -190,15 +190,15 @@ try {
     $actionMessage = "confirming access token is valid"
     $accessTokenValid = Confirm-AccessTokenIsValid
 
-    # Create RAET session if no valid access token is available
+    # Create Youforce session if no valid access token is available
     if ($true -ne $accessTokenValid) {
         $actionMessage = "creating access token"
-        $splatRaetSession = @{
+        $splatYouforceSession = @{
             ClientId     = $actionContext.Configuration.clientId
             ClientSecret = $actionContext.Configuration.clientSecret
             TenantId     = $actionContext.Configuration.tenantId
         }
-        New-Visma-Raet-YouforceSession @splatRaetSession
+        New-YouforceSession @splatYouforceSession
     }
 
     # Correlate account
@@ -373,7 +373,7 @@ catch {
     $ex = $PSItem
     if ($($ex.Exception.GetType().FullName -eq 'Microsoft.PowerShell.Commands.HttpResponseException') -or
         $($ex.Exception.GetType().FullName -eq 'System.Net.WebException')) {
-        $errorObj = Resolve-Visma-Raet-YouforceError -ErrorObject $ex
+        $errorObj = Resolve-YouforceError -ErrorObject $ex
         $warningMessage = "Error at Line '$($errorObj.ScriptLineNumber)': $($errorObj.Line). Error: $($errorObj.ErrorDetails)"
         $errorMessage = "Error $($actionMessage). Error: $($errorObj.FriendlyMessage)"
     }
