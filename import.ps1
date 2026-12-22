@@ -1,9 +1,9 @@
 #################################################
-# HelloID-Conn-Prov-Target-Visma-Raet-Youforce-Person-Extensions-Import
+# HelloID-Conn-Prov-Target-Youforce-Person-Extensions-Import
 # PowerShell V2
 #################################################
 
-# Used to connect to RAET IAM API endpoints
+# Used to connect to Youforce IAM API endpoints
 $Script:AuthenticationUri = "https://connect.visma.com/connect/token"
 $Script:BaseUri = "https://api.youforce.com"
 
@@ -11,7 +11,7 @@ $Script:BaseUri = "https://api.youforce.com"
 [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor [System.Net.SecurityProtocolType]::Tls12
 
 #region functions
-function Resolve-Visma-Raet-YouforceError {
+function Resolve-YouforceError {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory)]
@@ -65,7 +65,7 @@ function Resolve-Visma-Raet-YouforceError {
     }
 }
 
-function New-Visma-Raet-YouforceSession {
+function New-YouforceSession {
     [CmdletBinding()]
     param (
         [Alias("Param1")] 
@@ -160,12 +160,12 @@ function Invoke-YouforceWebRequestList {
             if ($true -ne $accessTokenValid) {
                 $actionMessage = "creating new access token"
 
-                $splatRaetSession = @{
+                $splatYouforceSession = @{
                     ClientId     = $actionContext.Configuration.clientId
                     ClientSecret = $actionContext.Configuration.clientSecret
                     TenantId     = $actionContext.Configuration.tenantId
                 }
-                New-Visma-Raet-YouforceSession @splatRaetSession
+                New-YouforceSession @splatYouforceSession
             }
 
             $retry = $false
@@ -206,14 +206,14 @@ function Invoke-YouforceWebRequestList {
                 [void]$returnValue.Add($resultObjects)
             }
 
-            # Wait for 0,601 seconds  - RAET IAM API allows a maximum of 100 requests a minute (https://community.visma.com/t5/Kennisbank-Youforce-API/API-Status-amp-Policy/ta-p/428099#toc-hId-339419904:~:text=3-,Spike%20arrest%20policy%20(max%20number%20of%20API%20calls%20per%20minute),100%20calls%20per%20minute,-*For%20the%20base).
+            # Wait for 0,601 seconds  - Youforce IAM API allows a maximum of 100 requests a minute (https://community.visma.com/t5/Kennisbank-Youforce-API/API-Status-amp-Policy/ta-p/428099#toc-hId-339419904:~:text=3-,Spike%20arrest%20policy%20(max%20number%20of%20API%20calls%20per%20minute),100%20calls%20per%20minute,-*For%20the%20base).
             Start-Sleep -Milliseconds 601
         }
         catch {           
             $ex = $PSItem
             if ($($ex.Exception.GetType().FullName -eq 'Microsoft.PowerShell.Commands.HttpResponseException') -or
                 $($ex.Exception.GetType().FullName -eq 'System.Net.WebException')) {
-                $errorObj = Resolve-Visma-Raet-YouforceError -ErrorObject $ex
+                $errorObj = Resolve-YouforceError -ErrorObject $ex
                 $auditMessage = "Error $($actionMessage). Error: $($errorObj.FriendlyMessage)"
                 $warningMessage = "Error at Line [$($errorObj.ScriptLineNumber)]: $($errorObj.Line). Error: $($errorObj.ErrorDetails)"
             }
@@ -226,7 +226,7 @@ function Invoke-YouforceWebRequestList {
             if ( ($($auditMessage) -Like "*Too Many Requests*" -or $($auditMessage) -Like "*Connection timed out*") -and $triesCounter -lt $maxTries ) {
                 $triesCounter++
                 $retry = $true
-                $delay = 601 # Wait for 0,601 seconds  - RAET IAM API allows a maximum of 100 requests a minute (https://community.visma.com/t5/Kennisbank-Youforce-API/API-Status-amp-Policy/ta-p/428099#toc-hId-339419904:~:text=3-,Spike%20arrest%20policy%20(max%20number%20of%20API%20calls%20per%20minute),100%20calls%20per%20minute,-*For%20the%20base).
+                $delay = 601 # Wait for 0,601 seconds  - Youforce IAM API allows a maximum of 100 requests a minute (https://community.visma.com/t5/Kennisbank-Youforce-API/API-Status-amp-Policy/ta-p/428099#toc-hId-339419904:~:text=3-,Spike%20arrest%20policy%20(max%20number%20of%20API%20calls%20per%20minute),100%20calls%20per%20minute,-*For%20the%20base).
                 Write-Warning "$auditMessage. Trying again in '$delay' milliseconds for a maximum of '$maxTries' tries."
                 Start-Sleep -Milliseconds $delay
             }
@@ -242,21 +242,21 @@ function Invoke-YouforceWebRequestList {
 #endregion
 
 try {
-    Write-Information 'Starting Visma Raet Youforce Person Extensions account import'
+    Write-Information 'Starting Youforce Person Extensions account import'
 
     # Ensure we have a valid access token
     $actionMessage = "confirming access token is valid"
     $accessTokenValid = Confirm-AccessTokenIsValid
 
-    # Create RAET session if no valid access token is available
+    # Create Youforce session if no valid access token is available
     if ($true -ne $accessTokenValid) {
         $actionMessage = "creating access token"
-        $splatRaetSession = @{
+        $splatYouforceSession = @{
             ClientId     = $actionContext.Configuration.clientId
             ClientSecret = $actionContext.Configuration.clientSecret
             TenantId     = $actionContext.Configuration.tenantId
         }
-        New-Visma-Raet-YouforceSession @splatRaetSession
+        New-YouforceSession @splatYouforceSession
     }
 
     # Define properties to query for persons
@@ -371,7 +371,7 @@ catch {
     $ex = $PSItem
     if ($($ex.Exception.GetType().FullName -eq 'Microsoft.PowerShell.Commands.HttpResponseException') -or
         $($ex.Exception.GetType().FullName -eq 'System.Net.WebException')) {
-        $errorObj = Resolve-Visma-Raet-YouforceError -ErrorObject $ex
+        $errorObj = Resolve-YouforceError -ErrorObject $ex
         $auditMessage = "Error $($actionMessage). Error: $($errorObj.FriendlyMessage)"
         $warningMessage = "Error at Line [$($errorObj.ScriptLineNumber)]: $($errorObj.Line). Error: $($errorObj.ErrorDetails)"
     }

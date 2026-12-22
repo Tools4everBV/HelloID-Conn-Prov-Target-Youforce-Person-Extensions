@@ -3,6 +3,12 @@
 
 All notable changes to this project will be documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com), and this project adheres to [Semantic Versioning](https://semver.org).
 
+## [1.0.1] - 2026-12-14
+
+- Renamed Raet to Youforce
+- Updated Logo and Icon to Youforce
+- Updated GitHub workflows to the shared Tools4everBV workflows
+
 ## [1.0.0] - 2026-01-16
 
 This is the first official release of _HelloID-Conn-Prov-Target-Visma-Raet-Youforce-Person-Extensions_. This release enables provisioning and correlation of Person Extensions in Visma Raet Youforce via HelloID Provisioning target systems.
